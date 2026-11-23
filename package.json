@@ -30,6 +30,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/tsconfig.json && tsc -p tsconfig.tooling.json",
     "example": "pnpm run build && tsc -p examples/tsconfig.browser.json && node examples/server/index.ts",
     "prepack": "pnpm run build",
+    "release": "npm publish",
+    "release:rc": "node scripts/release-rc.ts",
     "test": "pnpm run build && node --test test/*.test.ts",
     "format": "prettier --write src scripts wasm examples test tsconfig*.json",
     "format:check": "prettier --check src scripts wasm examples test tsconfig*.json"
