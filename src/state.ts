@@ -45,6 +45,8 @@ export interface PaymentRecord {
   startVersions: [Hex, Hex];
   startBalances: [Hex, Hex];
   releaseStarted?: boolean;
+  /** The LSP acknowledged the settle_invoice request. */
+  settlementSubmitted?: true;
   resolution?: 'fulfill' | 'cancel';
   sent: boolean;
   raw?: Record<string, unknown>;

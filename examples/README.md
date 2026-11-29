@@ -4,9 +4,9 @@ This directory provides a working payment demo with two accounts and an SDK inte
 
 ## Run
 
-Requires Node.js 24, pnpm 11, offckb with Fiber node support, matching Fiber source, and a Rust build environment. fiber-lab is not required.
+Requires Node.js 24, pnpm 11, offckb with Fiber node support, and a Rust build environment for the SDK's WASM signer. fiber-lab is not required.
 
-Before initialization, build the matching `fnn` and check the `FNN_PATH` setting. [Devnet build instructions](devnet/README.md)
+Before initialization, use the official Fiber `v0.11.0-rc1` binary or build `fnn` from the same tag, then check the `FNN_PATH` setting. [Devnet setup instructions](devnet/README.md)
 
 ```sh
 pnpm install

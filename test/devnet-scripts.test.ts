@@ -37,6 +37,7 @@ if [ "$1" = node ]; then
   esac
 fi
 if [ "$1" = fiber ] && [ "$2" = init ]; then
+  [ "$#" -eq 6 ] && [ "$5" = --binary-path ] || exit 2
   mkdir -p "$FIBER_NODE_DIR/biscuit"
   cp "$TEST_FIXTURE_DIR/config.yml" "$FIBER_NODE_DIR/config.yml"
   cp "$TEST_FIXTURE_DIR/biscuit/private.key" "$FIBER_NODE_DIR/biscuit/private.key"
@@ -51,15 +52,16 @@ fi
   const env = {
     ...process.env,
     PATH: `${bin}:${process.env.PATH}`,
+    FNN_PATH: '',
     CALL_LOG: log,
     TEST_FIXTURE_DIR: fixture,
     TEST_CKB_STATE: resolve(directory, 'ckb-running'),
     XDG_DATA_HOME: directory,
   };
-  const run = (file: string) =>
+  const run = (file: string, overrides: NodeJS.ProcessEnv = {}) =>
     spawnSync('sh', [resolve(scripts, `${file}.sh`)], {
       cwd: tmpdir(),
-      env,
+      env: { ...env, ...overrides },
       encoding: 'utf8',
     });
   return { directory, credential, fixture, log, run };
@@ -143,6 +145,13 @@ rpc:
     assert.equal(initialized.status, 0, initialized.stderr);
     const calls = `fiber stop\nnode stop\nnode --daemon\nfiber init --nodes 3 --binary-path ${directory}/../fiber/target/release/fnn\nfiber start --daemon\n`;
     assert.equal(await readFile(log, 'utf8'), calls);
+    const releaseBinary = resolve(directory, 'fiber rc1/fnn');
+    const reinitialized = run('init', { FNN_PATH: releaseBinary });
+    assert.equal(reinitialized.status, 0, reinitialized.stderr);
+    assert.equal(
+      await readFile(log, 'utf8'),
+      calls + calls.replace(`${directory}/../fiber/target/release/fnn`, releaseBinary),
+    );
     const node = resolve(directory, 'offckb-nodejs/devnet/fiber/nodes/3');
     const configFile = resolve(node, 'config.yml');
     const config = load(await readFile(configFile, 'utf8')) as {

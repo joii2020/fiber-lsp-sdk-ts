@@ -1,0 +1,34 @@
+{
+  "invoice_address": "fibd5000000001pav2wk92k52gfw0pmm6vk06pf9fnmvxelkpwv0p87kerhmff6y2v4r8y8d470u35l2x6j0xms5wkk76f6gq7a60ll7zh6u8dg32k3hc70pf9rp52pgrkrhexdqvletz4yxegrqty9ewrnk20u53nc6c45mcx7pwre87zstfpg7pymr225fhh3t4h5yfruar54fdjcfj45596ultg07g8c5x2vslf34mrusudrl3v5sac7946vjfz7fqk8kahzzl03plfevd3r3per7lvfl0ve25s39af6s46dusqqk8huhztptnpnlf47lna7mvsumz4y25d26c8hry72jz44tgpa5y7ratkltjkur8zplgte9fl3tnksg304k9t0wrcs7zr2mft5vry058cpa92cky",
+  "invoice": {
+    "currency": "Fibd",
+    "amount": "0x1dcd6500",
+    "signature": "1607171c17020b010b1301131f09151e1f131d1e1b0c101c1b0215040a140d0a1a18071703041e0a120215150b08011d14041e031d0b161f0b12161c030702011f080b1905091f110b13161008110f1516050b0f0e0318101e02030a1b090b140c03040f14071801",
+    "data": {
+      "timestamp": "0x1a2267c4954",
+      "payment_hash": "0x8d9de6ce979d69f361df8f53b95ae3c12c83ade94b632e4013f8b5f394d81192",
+      "attrs": [
+        {
+          "expiry_time": "0xe10"
+        },
+        {
+          "feature": [
+            "TRAMPOLINE_ROUTING_OPTIONAL"
+          ]
+        },
+        {
+          "trampoline_route_hint": "02f9bbf7e846ec3280fc4a8612f8f226462f67d02ae9a4185911501b9abcee2982"
+        },
+        {
+          "final_htlc_minimum_expiry_delta": "0x927c00"
+        },
+        {
+          "hash_algorithm": "ckb_hash"
+        },
+        {
+          "payee_public_key": "021af771b64eef04f3ced941b7f1d59b5ec68384a7f11e8806bc52f38d0ee1b2f3"
+        }
+      ]
+    }
+  }
+}

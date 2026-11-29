@@ -957,10 +957,11 @@ export class FiberLspClient {
       p.resolution = 'cancel';
       await this.save(r);
     }
-    if (incoming && result.status === 'Received' && !p.releaseStarted && p.preimage) {
-      const records = await this.records(r, p.info.channelId);
-      const local = latest(records, false);
-      if (local?.complete && local.tlcs.some((t) => t.paymentHash === id)) {
+    if (incoming && result.status === 'Received' && !p.settlementSubmitted && p.preimage) {
+      const local = p.releaseStarted
+        ? undefined
+        : latest(await this.records(r, p.info.channelId), false);
+      if (p.releaseStarted || (local?.complete && local.tlcs.some((t) => t.paymentHash === id))) {
         check(
           await fundingConfirmed(this.chain, opening, r.info.fiberLsp.network),
           'VERIFICATION',
@@ -982,31 +983,17 @@ export class FiberLspClient {
           outPoint: point,
           cell,
         });
-        p.releaseStarted = true;
-        p.resolution = 'fulfill';
+        if (!p.releaseStarted) {
+          p.releaseStarted = true;
+          p.resolution = 'fulfill';
+          await this.save(r);
+        }
+        await this.rpc(r, 'settle_invoice', { payment_hash: id, payment_preimage: p.preimage });
+        // Received can remain visible until commitment updates finish. Once the LSP
+        // acknowledged the preimage, let signing proceed without releasing it again.
+        p.settlementSubmitted = true;
         await this.save(r);
       }
-    }
-    if (incoming && p.releaseStarted && result.status === 'Received') {
-      // Recheck the live cell and recovery window even when retrying a release
-      // after a lost RPC response. The Rust method is idempotent.
-      const point = {
-        tx_hash: transactionHash(opening.proposal!.unsigned_funding_tx),
-        index: '0x0' as const,
-      };
-      const cell = await this.chain.getLiveCell(point, r.info.fiberLsp.network);
-      check(cell, 'VERIFICATION', 'Funding is not live');
-      await this.action(r, {
-        action: 'release',
-        channelId: p.info.channelId,
-        paymentHash: id,
-        preimage: p.preimage,
-        now: toHex(this.now()),
-        medianTime: await this.chainMedianTime(r),
-        outPoint: point,
-        cell,
-      });
-      await this.rpc(r, 'settle_invoice', { payment_hash: id, payment_preimage: p.preimage });
     }
     const old = clone(p.info);
     p.info.status = result.status;

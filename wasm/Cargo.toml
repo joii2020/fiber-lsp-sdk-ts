@@ -8,9 +8,10 @@ license = "MIT"
 crate-type = ["cdylib"]
 
 [dependencies]
-fiber-lsp-sdk = { git = "https://github.com/chenyukang/fiber", rev = "5da02c0d0843b5a690eb82a8cc915bf7b4438693" }
-fiber-types = { git = "https://github.com/chenyukang/fiber", rev = "5da02c0d0843b5a690eb82a8cc915bf7b4438693", features = ["watchtower"] }
-fiber-json-types = { git = "https://github.com/chenyukang/fiber", rev = "5da02c0d0843b5a690eb82a8cc915bf7b4438693", features = ["conversion", "watchtower"] }
+# Fiber v0.11.0-rc1
+fiber-lsp-sdk = { git = "https://github.com/nervosnetwork/fiber", rev = "7a61b748d8cc5e55959e41f38a72f1f84916beff" }
+fiber-types = { git = "https://github.com/nervosnetwork/fiber", rev = "7a61b748d8cc5e55959e41f38a72f1f84916beff", features = ["watchtower"] }
+fiber-json-types = { git = "https://github.com/nervosnetwork/fiber", rev = "7a61b748d8cc5e55959e41f38a72f1f84916beff", features = ["conversion", "watchtower"] }
 bincode = "1.3.3"
 ckb-types = "1"
 ckb-jsonrpc-types = "1"

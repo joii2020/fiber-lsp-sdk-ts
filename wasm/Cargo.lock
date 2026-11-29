@@ -557,8 +557,8 @@ checksum = "5ad8c7269456fd609f700340399dca5fa160c4785c9623f87b6079e5a479f28b"
 
 [[package]]
 name = "fiber-json-types"
-version = "0.10.1"
-source = "git+https://github.com/chenyukang/fiber?rev=5da02c0d0843b5a690eb82a8cc915bf7b4438693#5da02c0d0843b5a690eb82a8cc915bf7b4438693"
+version = "0.11.0-rc1"
+source = "git+https://github.com/nervosnetwork/fiber?rev=7a61b748d8cc5e55959e41f38a72f1f84916beff#7a61b748d8cc5e55959e41f38a72f1f84916beff"
 dependencies = [
  "ckb-jsonrpc-types",
  "ckb-types",
@@ -575,7 +575,7 @@ dependencies = [
 [[package]]
 name = "fiber-lsp-sdk"
 version = "0.1.0"
-source = "git+https://github.com/chenyukang/fiber?rev=5da02c0d0843b5a690eb82a8cc915bf7b4438693#5da02c0d0843b5a690eb82a8cc915bf7b4438693"
+source = "git+https://github.com/nervosnetwork/fiber?rev=7a61b748d8cc5e55959e41f38a72f1f84916beff#7a61b748d8cc5e55959e41f38a72f1f84916beff"
 dependencies = [
  "async-trait",
  "bincode",
@@ -629,8 +629,8 @@ dependencies = [
 
 [[package]]
 name = "fiber-types"
-version = "0.10.1"
-source = "git+https://github.com/chenyukang/fiber?rev=5da02c0d0843b5a690eb82a8cc915bf7b4438693#5da02c0d0843b5a690eb82a8cc915bf7b4438693"
+version = "0.11.0-rc1"
+source = "git+https://github.com/nervosnetwork/fiber?rev=7a61b748d8cc5e55959e41f38a72f1f84916beff#7a61b748d8cc5e55959e41f38a72f1f84916beff"
 dependencies = [
  "anyhow",
  "arcode",

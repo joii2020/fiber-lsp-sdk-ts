@@ -5,6 +5,7 @@ import type { TenantRecord } from '../src/state.js';
 import { FiberLspError, FiberLspEvent, MemoryStorage } from '../dist/index.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { channelHarness } from './channel-helpers.ts';
 import { fiberlsp } from '../dist/index.js';
 import { paymentHash } from '../dist/wasm/index.js';
@@ -185,6 +186,68 @@ test('hold invoice keeps its preimage local and rejects an invoice with mismatch
     await h.lsp.cleanup(h.f.tenantId);
   }
 });
+
+test('recovery does not release an acknowledged preimage while the invoice still shows Received', async (t) => {
+  const invoice = JSON.parse(
+    await readFile(new URL('./fixtures/hosted-invoice.json', import.meta.url), 'utf8'),
+  ) as { invoice_address: string; invoice: unknown };
+  let channel: Record<string, unknown> | undefined;
+  const h = await channelHarness({
+    handler(method) {
+      if (method === 'list_channels' && channel) return { channels: [channel] };
+      if (method === 'get_invoice') return { ...invoice, status: 'Received' };
+    },
+  });
+  t.after(() => h.lsp.cleanup(h.f.tenantId));
+  await h.client.openChannel({ wallet: h.wallet });
+  const [opened] = await h.client.listChannels();
+  assert.ok(opened.ready && opened.raw);
+  const parsed = h.client.parseInvoice(invoice.invoice_address);
+  assert.ok(parsed.trampolineHint && parsed.amount !== null);
+  await h.lsp.cleanup(h.f.tenantId);
+
+  channel = { ...opened.raw, pubkey: parsed.trampolineHint };
+  const key = `tenant/${h.f.tenantId}`;
+  const saved = (await h.storage.get<TenantRecord>(key))!;
+  const record = structuredClone(saved);
+  record.info.fiberLsp.nodePublicKey = parsed.trampolineHint;
+  record.tenant!.invoice_pubkey = parsed.payeePublicKey;
+  record.payments.push({
+    info: {
+      tenantId: h.f.tenantId,
+      operationId: parsed.paymentHash,
+      channelId: h.f.proposal.channel_id,
+      paymentHash: parsed.paymentHash,
+      direction: 'incoming',
+      status: 'Received',
+      complete: false,
+      amount: parsed.amount,
+      invoice: invoice.invoice_address,
+      version: 1,
+    },
+    request: {
+      expiry: `0x${parsed.expirySeconds.toString(16)}`,
+      final_expiry_delta: `0x${parsed.finalTlcExpiryDelta.toString(16)}`,
+    },
+    authorization: { hash_algorithm: parsed.hashAlgorithm },
+    preimage: `0x${'01'.repeat(32)}`,
+    releaseStarted: true,
+    settlementSubmitted: true,
+    resolution: 'fulfill',
+    startVersions: ['0x1', '0x1'],
+    startBalances: ['0x0', '0x0'],
+    sent: true,
+  });
+  await h.storage.commit([{ key, value: record, expected: saved }]);
+  const recovered = h.lsp.createClient(h.f.tenantId);
+  await recovered.listChannels();
+  const [payment] = await recovered.listPayments();
+  assert.equal(payment.status, 'Received');
+  assert.equal(payment.complete, false);
+  assert.ok(h.calls.some(([method]) => method === 'get_invoice'));
+  assert.ok(!h.calls.some(([method]) => method === 'settle_invoice'));
+});
+
 test('invoice creation checks all delivery channels for the same asset before sending', async (t) => {
   let channels: Record<string, unknown>[] | undefined;
   const rejection =

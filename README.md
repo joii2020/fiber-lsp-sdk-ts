@@ -12,6 +12,8 @@ npm install fiber-lsp-sdk
 
 Node.js apps require Node.js 24 or later.
 
+The SDK in this checkout targets Hosted LSP in [Fiber v0.11.0-rc1](https://github.com/nervosnetwork/fiber/releases/tag/v0.11.0-rc1) for devnet and testnet.
+
 ## Quick start
 
 Provide your LSP configuration, a trusted CKB chain provider, and callbacks for user confirmation and backend registration. This browser example uses `BrowserStorage` on HTTPS or localhost.
