@@ -1549,7 +1549,9 @@ export class FiberLspClient {
         opening.terms.udtTypeScript,
       );
       if (conflict) throw new FiberLspError('CONFLICT', conflict);
-      const preimage = randomBytes();
+      const preimage =
+        options.preimage === undefined ? randomBytes() : Uint8Array.from(options.preimage);
+      check(preimage.length === 32, 'INVALID_ARGUMENT', 'Invoice preimage must be 32 bytes');
       const algorithm = options.hashAlgorithm ?? 'ckb_hash';
       const payment = paymentHash(preimage, algorithm);
       const preimageHex = bytesToHex(preimage);

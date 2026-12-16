@@ -211,6 +211,11 @@ export interface CreateInvoiceOptions {
   finalTlcExpiryDeltaMs?: number;
   description?: string;
   hashAlgorithm?: HashAlgorithm;
+  /**
+   * Use this 32-byte secret instead of a random one. Lets an app share the payment hash before the
+   * invoice exists (for example, so a payer can lock funds on it). The signer's checks are unchanged.
+   */
+  preimage?: Uint8Array;
 }
 export interface PayInvoiceOptions {
   channelId: Hex;
