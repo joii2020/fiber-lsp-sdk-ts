@@ -686,3 +686,39 @@ test('wallet interruption recovers original operation and key material in a new 
     await h.lsp.cleanup(h.f.tenantId);
   }
 });
+
+test('createInvoice can use a preimage the app made, and rejects one of the wrong length', async (t) => {
+  const preimage = Uint8Array.from({ length: 32 }, (_, i) => i + 1);
+  let sentHash: string | undefined;
+  let h: ChannelHarness;
+  h = await channelHarness({
+    handler: async (method, params) => {
+      if (method === 'new_invoice') {
+        assert.equal(params.payment_preimage, undefined); // the secret still never leaves the app
+        sentHash = params.payment_hash as string;
+        const r = (await h.storage.get<TenantRecord>(`tenant/${h.f.tenantId}`))!;
+        assert.equal(r.payments.at(-1)!.preimage, '0x' + Buffer.from(preimage).toString('hex')); // durable before send
+        return { invoice_address: h.f.invoice, invoice: h.f.invoiceObject };
+      }
+    },
+  });
+  t.after(() => h.lsp.cleanup(h.f.tenantId));
+  await h.client.openChannel({ wallet: h.wallet });
+  await h.client.listChannels();
+  const channelId = h.f.proposal.channel_id;
+
+  await assert.rejects(
+    h.client.createInvoice({ channelId, amount: 1000n, preimage: preimage.slice(0, 31) }),
+    { code: 'INVALID_ARGUMENT' },
+  );
+  assert.equal(
+    h.calls.some(([m]) => m === 'new_invoice'),
+    false,
+  );
+
+  // The fixture invoice does not match this hash, so the SDK's own verification refuses it afterwards.
+  await assert.rejects(
+    h.client.createInvoice({ channelId, amount: 1000n, hashAlgorithm: 'sha256', preimage }),
+  );
+  assert.equal(sentHash, paymentHash(preimage, 'sha256'));
+});
